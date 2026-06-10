@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานสถิตินักเรียนขาดเรียนสะสม (ครบ 10 ครั้งขึ้นไป)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a56a0;--primary-light:#e8f0fb;
+  --accent:#e53935;--bg:#f4f6fb;--surface:#fff;
+  --border:#dde3ef;--text:#1e293b;--muted:#64748b;
+  --hdr:#1a3a6b;--radius:10px;--rsm:6px;
+  --shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+/* HEADER */
+.site-header{background:linear-gradient(135deg,#1a3a6b 0%,#1a56a0 60%,#2563eb 100%);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(26,58,107,.18)}
+.hdr-inner{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:14px}
+.hdr-icon{width:44px;height:44px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr-icon svg{width:24px;height:24px;fill:#fff}
+.hdr-text h1{font-size:16px;font-weight:700;color:#fff;line-height:1.3}
+.hdr-text p{font-size:12px;color:rgba(255,255,255,.72);margin-top:2px}
+.hdr-badge{margin-left:auto;background:rgba(255,255,255,.15);color:#fff;font-size:11px;padding:5px 12px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.25)}
+/* MAIN */
+.main{max-width:1120px;margin:0 auto;padding:24px 20px 48px}
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.stat-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:16px 18px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:500;margin-bottom:6px}
+.stat-value{font-size:28px;font-weight:700;color:var(--primary);line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.danger .stat-value{color:#c62828}.warning .stat-value{color:#b45309}.success .stat-value{color:#15803d}
+/* ALERT */
+.alert-strip{background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius);padding:12px 16px;margin-bottom:18px;font-size:13px;color:#7c5e00;display:flex;align-items:center;gap:10px}
+.alert-strip strong{font-weight:600}
+/* TABS */
+.tab-bar{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px;margin-bottom:16px;box-shadow:var(--shadow)}
+.tab-btn{flex:1;padding:8px 10px;border:none;background:transparent;border-radius:var(--rsm);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab-btn.active{background:var(--primary);color:#fff}
+.tab-btn:hover:not(.active){background:var(--bg)}
+/* FILTER */
+.filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.filter-bar label{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.filter-bar input,.filter-bar select{font-family:'Sarabun',sans-serif;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--bg);color:var(--text);outline:none;transition:border-color .2s}
+.filter-bar input{min-width:200px}.filter-bar select{min-width:130px}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--primary)}
+.sep{flex:1}.rcount{font-size:12px;color:var(--muted);white-space:nowrap}
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead{background:#f0f4fa}
+thead th{padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--primary)}
+thead th.sorted{color:var(--primary)}
+tbody tr{border-bottom:1px solid #f0f2f7;transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f7f9ff}
+tbody tr.urgent{background:#fff5f5}
+tbody tr.urgent:hover{background:#fee8e8}
+tbody td{padding:10px 12px;vertical-align:middle}
+.td-no{font-size:11px;color:var(--muted);width:36px;text-align:center}
+.sname{font-weight:600;font-size:14px}
+.sclass span{display:inline-block;padding:2px 9px;border-radius:var(--rsm);font-size:12px;font-weight:600;background:var(--primary-light);color:var(--primary)}
+/* ABSENCE BAR */
+.abs-wrap{display:flex;align-items:center;gap:8px}
+.abs-bar-bg{flex:1;max-width:80px;height:6px;background:#e8edf5;border-radius:3px;overflow:hidden}
+.abs-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.abs-num{font-size:13px;font-weight:600;white-space:nowrap}
+.c1{color:#15803d}.c2{color:#b45309}.c3{color:#c62828}.c4{color:#7c0000}
+.f1{background:#16a34a}.f2{background:#f59e0b}.f3{background:#dc2626}.f4{background:#7c0000}
+/* STATUS */
+.status-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:500}
+.sp-urgent{background:#fdecea;color:#c62828}
+.sp-none{background:#f1f5f9;color:#64748b}
+/* EMPTY */
+.empty{text-align:center;padding:50px;color:var(--muted);font-size:14px}
+/* PAGINATION */
+.pagination{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:5px}
+.pg-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--rsm);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .15s}
+.pg-btn:hover{border-color:var(--primary);color:var(--primary)}
+.pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pg-btn:disabled{opacity:.35;cursor:default}
+/* FOOTER */
+.footer{margin-top:20px;display:flex;justify-content:flex-end}
+.upd-tag{font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:5px 12px;border-radius:999px}
+@media(max-width:700px){
+  .hdr-inner{flex-wrap:wrap}.hdr-badge{font-size:10px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .filter-bar{flex-direction:column;align-items:stretch}
+  .filter-bar input,.filter-bar select{width:100%;min-width:unset}
+  thead th{font-size:10px;padding:8px 6px}
+  tbody td{padding:8px 6px;font-size:13px}
+  .tab-btn{font-size:11px;padding:7px 5px}
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="hdr-inner">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 10c-4 0-6 1.5-6 2.5V20h12v-1.5c0-1-2-2.5-6-2.5z"/></svg>
+    </div>
+    <div class="hdr-text">
+      <h1>รายงานสถิตินักเรียนขาดเรียนสะสม</h1>
+      <p>ข้อมูลการขาดเรียนสะสมของนักเรียนทุกระดับชั้น — ปีการศึกษา 1/2569</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;">พัฒนาโดย ครูธัญจิรา เครือพีระครุฑ &nbsp;|&nbsp; โรงเรียนปากท่อพิทยาคม</p>
+    </div>
+    <div class="hdr-badge" id="hdrDate">—</div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="stat-grid">
+    <div class="stat-card danger"><div class="stat-label">นักเรียนที่ขาด ≥10 ครั้ง</div><div class="stat-value" id="s10">—</div><div class="stat-sub">ต้องติดตามด่วน</div></div>
+    <div class="stat-card warning"><div class="stat-label">นักเรียนทั้งหมดในระบบ</div><div class="stat-value" id="sAll">—</div><div class="stat-sub">รายชื่อ</div></div>
+    <div class="stat-card"><div class="stat-label">ขาดมากที่สุด</div><div class="stat-value" id="sMax">—</div><div class="stat-sub" id="sMaxName">ครั้ง</div></div>
+    <div class="stat-card success"><div class="stat-label">จำนวนห้องเรียน</div><div class="stat-value" id="sClass">—</div><div class="stat-sub">ห้อง</div></div>
+  </div>
+
+  <div class="alert-strip" id="alertStrip"></div>
+
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="all" onclick="switchTab('all')">ทั้งหมด</button>
+    <button class="tab-btn" data-tab="10plus" onclick="switchTab('10plus')">≥ 10 ครั้ง (ด่วน)</button>
+    <button class="tab-btn" data-tab="urgent" onclick="switchTab('urgent')">ยังไม่เข้าพบ</button>
+  </div>
+
+  <div class="filter-bar">
+    <label>🔍</label>
+    <input type="text" id="qInput" placeholder="ค้นหาชื่อนักเรียน..." oninput="applyFilter()"/>
+    <label>ห้อง</label>
+    <select id="clsFilter" onchange="applyFilter()"><option value="">— ทุกห้อง —</option></select>
+    <div class="sep"></div>
+    <div class="rcount" id="rCount">—</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="td-no">#</th>
+          <th onclick="doSort('name')" id="th-name">ชื่อ-สกุล <span id="si-name"></span></th>
+          <th onclick="doSort('class')" id="th-class">ห้อง <span id="si-class"></span></th>
+          <th onclick="doSort('absences')" id="th-absences" class="sorted">จำนวนครั้งที่ขาด <span id="si-absences">↓</span></th>
+          <th>สถานะ</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="pg"></div>
+  <div class="footer"><div class="upd-tag" id="updTag">—</div></div>
+</main>
+
+<script>
+const RAW=[{"id":1,"name":"เด็กชายภาณุพล จัตุกูล","absences":1,"class":"ม.1/1","status":""},{"id":2,"name":"เด็กชายณัฐภัทร เที่ยงตรง","absences":3,"class":"ม.1/3","status":""},{"id":3,"name":"เด็กชายสุธีรวัฒน์ ฤทธิ์เดช","absences":1,"class":"ม.1/3","status":""},{"id":4,"name":"เด็กชายอาชวิน ขอนแก่น","absences":2,"class":"ม.1/3","status":""},{"id":5,"name":"เด็กหญิงแตงโม","absences":2,"class":"ม.1/3","status":""},{"id":6,"name":"เด็กหญิงฟาตีก๊ะ ตาเย๊ะ","absences":2,"class":"ม.1/3","status":""},{"id":7,"name":"เด็กหญิงลภัสรดา จันทร์ดี","absences":1,"class":"ม.1/3","status":""},{"id":8,"name":"เด็กหญิงอทิตยา ขันธีระญาณี","absences":2,"class":"ม.1/3","status":""},{"id":9,"name":"เด็กชายพัชรกรณ์ มานิตประชา","absences":2,"class":"ม.2/1","status":""},{"id":10,"name":"เด็กชายพิชญะ แสงทองอร่าม","absences":2,"class":"ม.2/1","status":""},{"id":11,"name":"เด็กชายวงศภัทธ์ ป้อมสิงห์","absences":1,"class":"ม.2/1","status":""},{"id":12,"name":"เด็กชายศราวุฒิ คงอิ่ม","absences":6,"class":"ม.2/1","status":""},{"id":13,"name":"เด็กชายสุขสันต์ อุบลรัตน์","absences":1,"class":"ม.2/1","status":""},{"id":14,"name":"เด็กหญิงจิณณธิป แย้มเกษร","absences":3,"class":"ม.2/1","status":""},{"id":15,"name":"เด็กหญิงณัฐพร โตจิ๋ว","absences":1,"class":"ม.2/1","status":""},{"id":16,"name":"เด็กหญิงพิมพ์ชนก เนียมทับทิม","absences":1,"class":"ม.2/1","status":""},{"id":17,"name":"เด็กชายฤทธิ์เกียรติ โคตรวงค์","absences":2,"class":"ม.2/2","status":""},{"id":18,"name":"เด็กหญิงสุธิดา พุกภูษา","absences":2,"class":"ม.2/2","status":""},{"id":19,"name":"เด็กหญิงอภิรดา ดีล้วน","absences":2,"class":"ม.2/2","status":""},{"id":20,"name":"เด็กชายจักรภัทร คล้ายมณี","absences":1,"class":"ม.2/3","status":""},{"id":21,"name":"เด็กชายชลทิป ธงไชย","absences":2,"class":"ม.2/3","status":""},{"id":22,"name":"เด็กชายทิวานนท์ ทองคำ","absences":7,"class":"ม.2/3","status":""},{"id":23,"name":"เด็กชายธนพร หิรัญ","absences":2,"class":"ม.2/3","status":""},{"id":24,"name":"เด็กชายธีรภัทร เรืองทัพ","absences":2,"class":"ม.2/3","status":""},{"id":25,"name":"เด็กชายนาง","absences":1,"class":"ม.2/3","status":""},{"id":26,"name":"เด็กชายวันชนะ ใจดี","absences":1,"class":"ม.2/3","status":""},{"id":27,"name":"เด็กชายวิทวัฒน์ กิมตงเห","absences":3,"class":"ม.2/3","status":""},{"id":28,"name":"เด็กชายศุภกิตติ์ แก่นแก้ว","absences":1,"class":"ม.2/3","status":""},{"id":29,"name":"เด็กชายสงกรานต์ เดิน","absences":2,"class":"ม.2/3","status":""},{"id":30,"name":"เด็กชายธัชพล กระต่ายทอง","absences":7,"class":"ม.2/3","status":""},{"id":31,"name":"เด็กชายธีรโชติ ใจตรง","absences":1,"class":"ม.2/3","status":""},{"id":32,"name":"เด็กชายปรีชานันต์ ชิ้นปิ่นเกลียว","absences":1,"class":"ม.2/3","status":""},{"id":33,"name":"เด็กชายชุติไชย บุญรอด","absences":2,"class":"ม.2/3","status":""},{"id":34,"name":"เด็กหญิงบุญญรัตน์ ทองจอง","absences":1,"class":"ม.2/3","status":""},{"id":35,"name":"เด็กหญิงสุทิณี รุ่งเรือง","absences":3,"class":"ม.2/3","status":""},{"id":36,"name":"เด็กหญิงสุรินทร์ เฉื่อยฉ่ำ","absences":3,"class":"ม.2/3","status":""},{"id":37,"name":"เด็กชายปิติ ญาติดุษดี","absences":2,"class":"ม.3/2","status":""},{"id":38,"name":"เด็กชายพัชรพล รอดคํา","absences":1,"class":"ม.3/2","status":""},{"id":39,"name":"เด็กชายสุรวัศ ร้าแรง","absences":11,"class":"ม.3/2","status":"ยังไม่เข้าพบ"},{"id":40,"name":"เด็กชายกาญจน์ สุรานี","absences":1,"class":"ม.3/2","status":""},{"id":41,"name":"เด็กหญิงฐิติชฎา ปรียงค์","absences":3,"class":"ม.3/2","status":""},{"id":42,"name":"เด็กหญิงนงนภัส ทองกุ้ง","absences":1,"class":"ม.3/2","status":""},{"id":43,"name":"เด็กชายชาคริต รูปทอง","absences":9,"class":"ม.3/3","status":""},{"id":44,"name":"เด็กชายธนภัทร สว่างพื้น","absences":4,"class":"ม.3/3","status":""},{"id":45,"name":"เด็กชายปรัญชัย รุ่งเรือง","absences":4,"class":"ม.3/3","status":""},{"id":46,"name":"เด็กชายอธิวัชร์ เลี้ยงอํานวย","absences":6,"class":"ม.3/3","status":""},{"id":47,"name":"เด็กชายอิทธิพล หมื่นลือ","absences":3,"class":"ม.3/3","status":""},{"id":48,"name":"เด็กชายสิทธิพร ยิ้มสะอาด","absences":5,"class":"ม.3/3","status":""},{"id":49,"name":"เด็กชายรัชภูมิ พินเกต","absences":5,"class":"ม.3/3","status":""},{"id":50,"name":"เด็กหญิงเจนจิรา -","absences":1,"class":"ม.3/3","status":""},{"id":51,"name":"เด็กหญิงชยาภรณ์ วันแก้ว","absences":1,"class":"ม.3/3","status":""},{"id":52,"name":"เด็กหญิงสุประวีณ์ ขานดี","absences":1,"class":"ม.3/3","status":""},{"id":53,"name":"เด็กหญิงอภัสรา ประทุมมา","absences":1,"class":"ม.3/3","status":""},{"id":54,"name":"เด็กหญิงชุติมณฑน์ โคกอ่อน","absences":3,"class":"ม.3/3","status":""},{"id":55,"name":"เด็กหญิงเปรมยุดา ตติย์ธานุกูล","absences":1,"class":"ม.3/3","status":""},{"id":56,"name":"เด็กหญิงลัดดาวรรณ อ่ำสกุล","absences":1,"class":"ม.3/3","status":""},{"id":57,"name":"เด็กชายกรณสิษฐ์ สุขสงวน","absences":2,"class":"ม.3/4","status":""},{"id":58,"name":"เด็กชายเกียรติศักดิ์ หมื่นซ้าย","absences":7,"class":"ม.3/4","status":""},{"id":59,"name":"เด็กชายณฐศักดิ์ มูลมี","absences":3,"class":"ม.3/4","status":""},{"id":60,"name":"เด็กชายพงศ์พัฒน์ เดิน","absences":3,"class":"ม.3/4","status":""},{"id":61,"name":"เด็กชายรังสรรค์ เจริญศรี","absences":11,"class":"ม.3/4","status":"ยังไม่เข้าพบ"},{"id":62,"name":"เด็กชายภูริพัฒน์ รวิวงศ์ประเสริฐ","absences":7,"class":"ม.3/4","status":""},{"id":63,"name":"เด็กชายหาญณรงค์ ลาสอน","absences":5,"class":"ม.3/4","status":""},{"id":64,"name":"เด็กชายอุดมศักดิ์ ภิรมย์สุข","absences":8,"class":"ม.3/4","status":""},{"id":65,"name":"เด็กชายสหวัฒน์ ศรีโหร","absences":3,"class":"ม.3/4","status":""},{"id":66,"name":"เด็กหญิงขวัญจิรา ทฤษี","absences":1,"class":"ม.3/4","status":""},{"id":67,"name":"นายพชร ใสสอาด","absences":2,"class":"ม.4/1","status":""},{"id":68,"name":"นายเจษฎาพร บรรเทาทุกข์","absences":3,"class":"ม.4/2","status":""},{"id":69,"name":"นายธนากรณ์ แก้วขาว","absences":2,"class":"ม.4/2","status":""},{"id":70,"name":"นายฐิติกร ชายชน","absences":6,"class":"ม.4/2","status":""},{"id":71,"name":"นายสมหวัง พงษ์เพชร","absences":5,"class":"ม.4/2","status":""},{"id":72,"name":"นายภรพล อุ่มเครือ","absences":7,"class":"ม.4/2","status":""},{"id":73,"name":"นายศุภวิชญ์ ศรีเจริญพร","absences":9,"class":"ม.4/2","status":""},{"id":74,"name":"นายสายธาร นงนุช","absences":7,"class":"ม.4/2","status":""},{"id":75,"name":"นายต้นน้ำ ขันดี","absences":4,"class":"ม.4/2","status":""},{"id":76,"name":"นายพลากร เอี่ยมสะอาด","absences":2,"class":"ม.4/2","status":""},{"id":77,"name":"นางสาวประภาสิริ แย้มเกษร","absences":1,"class":"ม.4/2","status":""},{"id":78,"name":"นางสาวนฤมล กลมเกลี้ยง","absences":3,"class":"ม.4/2","status":""},{"id":79,"name":"นายวรวุฒิ ขุนนุช","absences":4,"class":"ม.4/3","status":""},{"id":80,"name":"นายนัธทวัฒน์ เพชรใหญ่","absences":9,"class":"ม.4/3","status":""},{"id":81,"name":"นายวรวุฒิ ศรีเจริญพร","absences":1,"class":"ม.4/3","status":""},{"id":82,"name":"นายวรินทร ชื่นชมน้อย","absences":1,"class":"ม.4/3","status":""},{"id":83,"name":"นายวัชรากร อนุกูล","absences":7,"class":"ม.4/3","status":""},{"id":84,"name":"นายกริณ มากเมือง","absences":3,"class":"ม.4/3","status":""},{"id":85,"name":"นายกุลธร จิรกุลพงศ์ธร","absences":2,"class":"ม.4/3","status":""},{"id":86,"name":"นายณัฐวุฒิ อ่อนหอม","absences":1,"class":"ม.4/3","status":""},{"id":87,"name":"นายศิรวิชญ์ ช่อสลิตร์","absences":2,"class":"ม.4/3","status":""},{"id":88,"name":"นายศุภกิตติ์  ศรีเจริญพร","absences":8,"class":"ม.4/3","status":""},{"id":89,"name":"นายขวัญชัย บรรฑิตย์","absences":1,"class":"ม.4/3","status":""},{"id":90,"name":"นายพรวิชญ์ จันทร์อร่าม","absences":3,"class":"ม.4/3","status":""},{"id":91,"name":"นายศุภวิชญ์ สุรวัฒนาประเสริฐ","absences":2,"class":"ม.4/3","status":""},{"id":92,"name":"นายธนพล พูลสําราญ","absences":2,"class":"ม.4/3","status":""},{"id":93,"name":"นายวานิตย์ แน่วแน่","absences":2,"class":"ม.4/3","status":""},{"id":94,"name":"นางสาวนิรุชา เปรมปรี","absences":3,"class":"ม.4/3","status":""},{"id":95,"name":"นางสาวพาขวัญ ทองก้อน","absences":1,"class":"ม.4/3","status":""},{"id":96,"name":"นางสาวสุนันทา พจน์ปฎิญญา","absences":2,"class":"ม.4/3","status":""},{"id":97,"name":"นางสาวเมธาวดี หม่องสา","absences":1,"class":"ม.4/3","status":""},{"id":98,"name":"นางสาวศิรภัสสร พุ่มสีนิล","absences":4,"class":"ม.4/3","status":""},{"id":99,"name":"นางสาวสุจิรา ปานเนียม","absences":3,"class":"ม.4/3","status":""},{"id":100,"name":"นายนิธิศ อินพวง","absences":1,"class":"ม.5/1","status":""},{"id":101,"name":"นายเนวิน บือ","absences":2,"class":"ม.5/1","status":""},{"id":102,"name":"นายสอง -","absences":3,"class":"ม.5/1","status":""},{"id":103,"name":"นายณัฐพล ช้างเพชร","absences":1,"class":"ม.5/1","status":""},{"id":104,"name":"นายพฤหัสติกานต์ สุขเถื่อน","absences":1,"class":"ม.5/1","status":""},{"id":105,"name":"นายณัฐพล ผู้มีศิล","absences":2,"class":"ม.5/2","status":""},{"id":106,"name":"นายจิรภัทร์ แย้มเกษร","absences":2,"class":"ม.5/2","status":""},{"id":107,"name":"นายอธิษ สันตานนท์","absences":1,"class":"ม.5/2","status":""},{"id":108,"name":"นายปวเรศ แพรสายทอง","absences":1,"class":"ม.5/2","status":""},{"id":109,"name":"นายวรภพ หวังเชื้อ","absences":2,"class":"ม.5/2","status":""},{"id":110,"name":"นายอชิรวิชญ์ จิติโสภณ","absences":2,"class":"ม.5/2","status":""},{"id":111,"name":"นายพสิษฐ์ วงศ์สว่าง","absences":1,"class":"ม.5/2","status":""},{"id":112,"name":"นางสาวพรพิมล สบู่ม่วง","absences":1,"class":"ม.5/2","status":""},{"id":113,"name":"นายธนปภณ ใจดี","absences":2,"class":"ม.5/3","status":""},{"id":114,"name":"นายปุญญนันท์ พ้นภัยพาล","absences":5,"class":"ม.5/3","status":""},{"id":115,"name":"นายณัฐพล อดิสรบุตร","absences":1,"class":"ม.5/3","status":""},{"id":116,"name":"นายกิตติภพ อ้อมแก้ว","absences":2,"class":"ม.5/3","status":""},{"id":117,"name":"นายศุภกิตติ์ อิ่มโอษฐ์","absences":1,"class":"ม.5/3","status":""},{"id":118,"name":"นางสาวอนันตญา วอนยิน","absences":1,"class":"ม.5/3","status":""},{"id":119,"name":"นางสาวอังคณา อาจแก้ว","absences":1,"class":"ม.5/3","status":""},{"id":120,"name":"นางสาวกุลปริยา จันทร์มงคลชัย","absences":2,"class":"ม.5/3","status":""},{"id":121,"name":"นายชัยชนะ คะเชนทร","absences":1,"class":"ม.6/1","status":""},{"id":122,"name":"นายนพฤกษ์ นาคสุขใส","absences":1,"class":"ม.6/1","status":""},{"id":123,"name":"นายณัฐภูมิ นกงาม","absences":1,"class":"ม.6/1","status":""},{"id":124,"name":"นายฤชุวิญญ์ หอมบุปผา","absences":2,"class":"ม.6/1","status":""},{"id":125,"name":"นายนฤเบศ ศรีสอาด","absences":2,"class":"ม.6/1","status":""},{"id":126,"name":"นางสาวณัฐธิดา ปานปูน","absences":1,"class":"ม.6/1","status":""},{"id":127,"name":"นางสาวรุจิดา ทุมมัย","absences":1,"class":"ม.6/1","status":""},{"id":128,"name":"นายฉัตรชัย มีถานะ","absences":14,"class":"ม.6/2","status":"ยังไม่เข้าพบ"},{"id":129,"name":"นายอนิวัฒน์ อ่วมมา","absences":1,"class":"ม.6/2","status":""},{"id":130,"name":"นายเอกราช สังขะนันท์","absences":2,"class":"ม.6/2","status":""},{"id":131,"name":"นายปิยวิชญ์ วงศ์สว่าง","absences":1,"class":"ม.6/2","status":""},{"id":132,"name":"นางสาวรุ่งนภา ธัมมัง","absences":1,"class":"ม.6/2","status":""},{"id":133,"name":"นางสาวรัตจินันท์ ทองสุข","absences":1,"class":"ม.6/2","status":""},{"id":134,"name":"นางสาวณิชาภัทร์ เหาะสูงเนิน","absences":1,"class":"ม.6/2","status":""},{"id":135,"name":"นางสาวปาริชาติ พ่วงเกิด","absences":1,"class":"ม.6/2","status":""},{"id":136,"name":"นายพีรพล ช่างแก้ว","absences":5,"class":"ม.6/3","status":""},{"id":137,"name":"นายกมลภพ เผ่านักรบ","absences":10,"class":"ม.6/3","status":"ยังไม่เข้าพบ"},{"id":138,"name":"นายกิตติกานต์ แก้วจันทร์เพชร","absences":1,"class":"ม.6/3","status":""},{"id":139,"name":"นายณัทตพล ช้างเพชร","absences":12,"class":"ม.6/3","status":"ยังไม่เข้าพบ"},{"id":140,"name":"นายศุภกร แก้วมรกต","absences":3,"class":"ม.6/3","status":""},{"id":141,"name":"เด็กชายขัตติย อะเมี๊ยะ","absences":3,"class":"ม.6/3","status":""},{"id":142,"name":"นายตรัยรัตน์ ป้านจันทร์","absences":2,"class":"ม.6/3","status":""},{"id":143,"name":"นายวรรณกร อิ่มอุทร","absences":1,"class":"ม.6/3","status":""},{"id":144,"name":"นายศิวัฒน์ แสนกล้า","absences":4,"class":"ม.6/3","status":""},{"id":145,"name":"นางสาวพิมลดา เกิดฤทธิ","absences":3,"class":"ม.6/3","status":""},{"id":146,"name":"นางสาวจิราพร แก่นทอง","absences":1,"class":"ม.6/3","status":""},{"id":147,"name":"นางสาวสุพิชชา แม่นแท้","absences":1,"class":"ม.6/3","status":""}];
+
+const MAX_ABS=Math.max(...RAW.map(s=>s.absences));
+const PER=15;
+let filtered=[...RAW],sortCol='absences',sortDir=-1,page=1,tab='all';
+
+function absColor(n){if(n>=10)return{c:'c4',f:'f4'};if(n>=7)return{c:'c3',f:'f3'};if(n>=4)return{c:'c2',f:'f2'};return{c:'c1',f:'f1'};}
+
+function initStats(){
+  const ten=RAW.filter(s=>s.absences>=10);
+  document.getElementById('s10').textContent=ten.length;
+  document.getElementById('sAll').textContent=RAW.length;
+  const mx=RAW.reduce((a,b)=>b.absences>a.absences?b:a);
+  document.getElementById('sMax').textContent=mx.absences;
+  document.getElementById('sMaxName').textContent=mx.name.replace(/^(เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง)/,'');
+  document.getElementById('sClass').textContent=new Set(RAW.map(s=>s.class)).size;
+  const urgent=ten.filter(s=>s.status==='ยังไม่เข้าพบ');
+  const al=document.getElementById('alertStrip');
+  if(urgent.length){
+    const listHTML=urgent.map(s=>`<li style="margin:3px 0;"><strong>${s.name}</strong> <span style="color:#7c5e00;">(${s.class}, ${s.absences} ครั้ง)</span></li>`).join('');
+    al.innerHTML=`⚠️ <div style="flex:1"><strong>ต้องดำเนินการด่วน:</strong> พบนักเรียน ${urgent.length} คน ขาดเรียน ≥10 ครั้ง และ<strong>ยังไม่ได้เข้าพบ</strong><ul style="margin:6px 0 2px 18px;padding:0;">${listHTML}</ul></div>`;
+  } else {al.style.display='none';}
+}
+
+function initClassFilter(){
+  const sel=document.getElementById('clsFilter');
+  [...new Set(RAW.map(s=>s.class))].sort((a,b)=>{
+    const [la,na]=a.replace('ม.','').split('/');
+    const [lb,nb]=b.replace('ม.','').split('/');
+    return (+la-+lb)||((+na)-(+nb));
+  }).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+}
+
+function setDate(){
+  const d=new Date();
+  const s='อัปเดตล่าสุด: '+d.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})+' เวลา '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.';
+  document.getElementById('hdrDate').textContent=s;
+  document.getElementById('updTag').textContent='📅 '+s;
+}
+
+function switchTab(t){
+  tab=t;page=1;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  applyFilter();
+}
+
+function applyFilter(){
+  const q=document.getElementById('qInput').value.trim().toLowerCase();
+  const cls=document.getElementById('clsFilter').value;
+  let base=RAW;
+  if(tab==='10plus') base=RAW.filter(s=>s.absences>=10);
+  else if(tab==='urgent') base=RAW.filter(s=>s.status==='ยังไม่เข้าพบ');
+  filtered=base.filter(s=>{
+    const mq=!q||s.name.toLowerCase().includes(q);
+    const mc=!cls||s.class===cls;
+    return mq&&mc;
+  });
+  sortData();page=1;render();
+}
+
+function doSort(col){
+  if(col===sortCol)sortDir*=-1;
+  else{sortCol=col;sortDir=col==='absences'?-1:1;}
+  document.querySelectorAll('thead th[id^="th-"]').forEach(th=>th.classList.remove('sorted'));
+  document.getElementById('th-'+col).classList.add('sorted');
+  ['name','class','absences'].forEach(c=>{
+    const el=document.getElementById('si-'+c);
+    if(el)el.textContent=c===sortCol?(sortDir===-1?'↓':'↑'):'';
+  });
+  sortData();render();
+}
+
+function sortData(){
+  filtered.sort((a,b)=>{
+    const va=a[sortCol],vb=b[sortCol];
+    if(typeof va==='number')return(va-vb)*sortDir;
+    return va.localeCompare(vb,'th')*sortDir;
+  });
+}
+
+function render(){
+  const total=filtered.length;
+  document.getElementById('rCount').textContent='แสดง '+total+' รายการ';
+  const start=(page-1)*PER;
+  const slice=filtered.slice(start,start+PER);
+  const tbody=document.getElementById('tbody');
+  if(!slice.length){tbody.innerHTML='<tr><td colspan="5"><div class="empty">ไม่พบข้อมูลที่ค้นหา</div></td></tr>';renderPg(0);return;}
+  tbody.innerHTML=slice.map((s,i)=>{
+    const ac=absColor(s.absences);
+    const pct=Math.round((s.absences/MAX_ABS)*100);
+    const isUrgent=s.status==='ยังไม่เข้าพบ';
+    return `<tr${isUrgent?' class="urgent"':''}>
+      <td class="td-no">${start+i+1}</td>
+      <td><div class="sname">${s.name}</div></td>
+      <td class="sclass"><span>${s.class}</span></td>
+      <td>
+        <div class="abs-wrap">
+          <div class="abs-bar-bg"><div class="abs-bar-fill ${ac.f}" style="width:${pct}%"></div></div>
+          <span class="abs-num ${ac.c}">${s.absences} ครั้ง</span>
+        </div>
+      </td>
+      <td>${isUrgent?'<span class="status-pill sp-urgent">⚠ ยังไม่เข้าพบ</span>':'<span class="status-pill sp-none">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  renderPg(total);
+}
+
+function renderPg(total){
+  const pages=Math.ceil(total/PER);
+  const pg=document.getElementById('pg');
+  if(pages<=1){pg.innerHTML='';return;}
+  let h=`<button class="pg-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=pages;i++)h+=`<button class="pg-btn${i===page?' active':''}" onclick="goPage(${i})">${i}</button>`;
+  h+=`<button class="pg-btn" onclick="goPage(${page+1})" ${page===pages?'disabled':''}>›</button>`;
+  pg.innerHTML=h;
+}
+
+function goPage(p){page=p;render();window.scrollTo({top:0,behavior:'smooth'});}
+
+initStats();initClassFilter();setDate();applyFilter();
+</script>
+</body>
+</html>
